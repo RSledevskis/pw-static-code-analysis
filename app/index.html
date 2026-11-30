@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Task Board</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 32rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      form {
+        display: grid;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+      }
+      ul {
+        list-style: none;
+        padding: 0;
+      }
+      li {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.25rem 0;
+      }
+      li.completed label {
+        text-decoration: line-through;
+        color: #666;
+      }
+      [role='alert'] {
+        color: #b00020;
+      }
+      button[aria-pressed='true'] {
+        font-weight: bold;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <!--
+      Task Board: a tiny demo application for the Playwright tests in this repository.
+      Everything lives in memory, so reloading the page resets the state.
+      Demo credentials: student@example.com / Password123!
+    -->
+    <main>
+      <section id="login-view" aria-labelledby="login-heading">
+        <h1 id="login-heading">Sign in</h1>
+        <form id="login-form" novalidate>
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="username" />
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" />
+          <button type="submit">Sign in</button>
+          <p id="login-error" role="alert"></p>
+        </form>
+      </section>
+
+      <p id="loading" role="status" hidden>Loading tasks…</p>
+
+      <section id="tasks-view" aria-labelledby="tasks-heading" hidden>
+        <h1 id="tasks-heading">My tasks</h1>
+        <p>Signed in as <strong id="current-user"></strong></p>
+        <button id="sign-out" type="button">Sign out</button>
+
+        <form id="new-task-form" novalidate>
+          <label for="new-task">New task</label>
+          <input id="new-task" name="title" type="text" />
+          <button type="submit">Add task</button>
+          <p id="task-error" role="alert"></p>
+        </form>
+
+        <nav aria-label="Filters">
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-filter="active" aria-pressed="false">Active</button>
+          <button type="button" data-filter="completed" aria-pressed="false">Completed</button>
+        </nav>
+
+        <ul id="task-list" aria-label="Tasks"></ul>
+        <p id="counter" role="status"></p>
+      </section>
+    </main>
+
+    <script>
+      const VALID_USER = { email: 'student@example.com', password: 'Password123!' };
+      // Simulated network latency, so tests have something real to wait for.
+      const LOADING_DELAY_MS = 800;
+
+      const initialTasks = () => [
+        { id: 1, title: 'Write the first test', completed: true },
+        { id: 2, title: 'Configure ESLint', completed: false },
+        { id: 3, title: 'Set up CI pipeline', completed: false },
+      ];
+
+      let tasks = [];
+      let nextId = 4;
+      let filter = 'all';
+
+      const $ = (id) => document.getElementById(id);
+
+      function render() {
+        const list = $('task-list');
+        list.replaceChildren();
+
+        const visible = tasks.filter((task) => {
+          if (filter === 'active') return !task.completed;
+          if (filter === 'completed') return task.completed;
+          return true;
+        });
+
+        for (const task of visible) {
+          const item = document.createElement('li');
+          item.classList.toggle('completed', task.completed);
+
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.id = `task-${task.id}`;
+          checkbox.checked = task.completed;
+          checkbox.addEventListener('change', () => {
+            task.completed = checkbox.checked;
+            render();
+          });
+
+          const label = document.createElement('label');
+          label.htmlFor = checkbox.id;
+          label.textContent = task.title;
+
+          const remove = document.createElement('button');
+          remove.type = 'button';
+          remove.textContent = 'Delete';
+          remove.setAttribute('aria-label', `Delete ${task.title}`);
+          remove.addEventListener('click', () => {
+            tasks = tasks.filter((t) => t.id !== task.id);
+            render();
+          });
+
+          item.append(checkbox, label, remove);
+          list.append(item);
+        }
+
+        const left = tasks.filter((task) => !task.completed).length;
+        $('counter').textContent = `${left} ${left === 1 ? 'task' : 'tasks'} left`;
+
+        for (const button of document.querySelectorAll('[data-filter]')) {
+          button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
+        }
+      }
+
+      $('login-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const email = $('email').value.trim();
+        const password = $('password').value;
+
+        if (email !== VALID_USER.email || password !== VALID_USER.password) {
+          $('login-error').textContent = 'Invalid email or password';
+          return;
+        }
+
+        $('login-error').textContent = '';
+        $('login-view').hidden = true;
+        $('loading').hidden = false;
+
+        setTimeout(() => {
+          tasks = initialTasks();
+          nextId = 4;
+          filter = 'all';
+          $('current-user').textContent = email;
+          $('loading').hidden = true;
+          $('tasks-view').hidden = false;
+          render();
+        }, LOADING_DELAY_MS);
+      });
+
+      $('new-task-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const input = $('new-task');
+        const title = input.value.trim();
+
+        if (!title) {
+          $('task-error').textContent = 'Task title is required';
+          return;
+        }
+
+        $('task-error').textContent = '';
+        tasks.push({ id: nextId++, title, completed: false });
+        input.value = '';
+        render();
+      });
+
+      for (const button of document.querySelectorAll('[data-filter]')) {
+        button.addEventListener('click', () => {
+          filter = button.dataset.filter;
+          render();
+        });
+      }
+
+      $('sign-out').addEventListener('click', () => {
+        $('tasks-view').hidden = true;
+        $('login-form').reset();
+        $('login-view').hidden = false;
+      });
+    </script>
+  </body>
+</html>

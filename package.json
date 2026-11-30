@@ -1,15 +1,24 @@
 {
   "name": "pw-static-code-analysis",
   "version": "1.0.0",
-  "main": "index.js",
+  "private": true,
+  "description": "Playwright + TypeScript starter project for the course \"Maintaining Playwright Code Quality in the AI Era\".",
   "repository": "git@github.com:RSledevskis/pw-static-code-analysis.git",
   "license": "MIT",
-  "devDependencies": {
-    "@playwright/test": "1.65.1",
-    "@types/node": "26.6.6"
+  "packageManager": "yarn@1.22.22",
+  "engines": {
+    "node": ">=22"
   },
   "scripts": {
-    "install-browsers": "yarn playwright install",
-    "test": "yarn playwright test"
+    "start": "node scripts/serve.mjs",
+    "install-browsers": "playwright install chromium",
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "test:report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "24.19.4"
   }
 }

@@ -1,13 +1,16 @@
 {
+  // Playwright transpiles TypeScript on the fly and does NOT type-check it,
+  // so this file is only used by your editor for now.
+  // During the course we turn on strict mode and add a `typecheck` quality gate.
   "compilerOptions": {
-    "target": "es2022",
-    "module": "nodenext",
-    "moduleResolution": "nodenext",
-    "sourceMap": true,
-    "skipLibCheck": true,
-    "composite": true,
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    // Explicitly off for now (TypeScript 6+ enables it by default). Turning it on is one of the course steps.
+    "strict": false,
     "types": ["node"],
-    "resolveJsonModule": true,
-    "esModuleInterop": true
+    "skipLibCheck": true,
+    "noEmit": true
   },
+  "include": ["tests/**/*.ts", "playwright.config.ts"]
 }
