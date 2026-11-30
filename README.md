@@ -94,7 +94,10 @@ CI uses exactly this version, so your machine should too.
    ```
 
 **Already ran the wrong Yarn?** If `git status` shows a modified `yarn.lock` and new
-`.yarnrc.yml` or `.yarn/` entries that you did not create on purpose, undo the migration:
+`.yarnrc.yml` or `.yarn/` entries that you did not create on purpose, undo the migration.
+If you used `--frozen-lockfile` (see [Installation](#installation)), the newer Yarn stops with
+an error before touching `yarn.lock` and only leaves a stray `.yarnrc.yml` behind; the same
+commands clean that up.
 
 ```bash
 git checkout yarn.lock
@@ -105,7 +108,7 @@ rm -rf .yarn .yarnrc.yml node_modules
 ```
 
 ```bash
-yarn install
+yarn install --frozen-lockfile
 ```
 
 Never commit a `yarn.lock` that changed when you did not add, remove or upgrade a dependency.
@@ -129,10 +132,10 @@ Never commit a `yarn.lock` that changed when you did not add, remove or upgrade 
    yarn --version
    ```
 
-3. Install the dependencies and the Chromium browser:
+3. Install the dependencies exactly as locked in `yarn.lock`, then the Chromium browser:
 
    ```bash
-   yarn install
+   yarn install --frozen-lockfile
    ```
 
    ```bash
