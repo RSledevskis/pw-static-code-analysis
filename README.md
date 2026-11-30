@@ -55,8 +55,60 @@ code review still matters.
 ## Prerequisites
 
 - Node.js 22+ (`nvm use` picks the version from `.nvmrc`)
-- Corepack, to use the pinned Yarn version: `corepack enable`
+- Corepack (see [Before you start](#before-you-start-use-the-pinned-yarn-version))
 - Git
+
+## Before you start: use the pinned Yarn version
+
+This project uses **Yarn 1.22.22**, pinned in the `packageManager` field of `package.json`.
+CI uses exactly this version, so your machine should too.
+
+> **Why this matters:** if a newer Yarn (2, 3 or 4) runs in this project, it silently
+> "migrates" it: it rewrites `yarn.lock` and creates `.yarnrc.yml` and `.yarn/`.
+> Tests still pass locally, but CI fails on the next push with
+> `Your lockfile needs to be updated, but yarn was run with --frozen-lockfile`.
+
+1. Enable Corepack (once per machine). Corepack ships with Node.js 22 and 24:
+
+   ```bash
+   corepack enable
+   ```
+
+   On Node.js 25 or newer, Corepack is no longer bundled. Install it first:
+
+   ```bash
+   npm install -g corepack
+   ```
+
+2. Inside the project folder, check the Yarn version:
+
+   ```bash
+   yarn --version
+   ```
+
+   It must print `1.22.22`. If it prints something else, a globally installed Yarn is taking
+   priority over Corepack. Remove it and check again:
+
+   ```bash
+   npm uninstall -g yarn
+   ```
+
+**Already ran the wrong Yarn?** If `git status` shows a modified `yarn.lock` and new
+`.yarnrc.yml` or `.yarn/` entries that you did not create on purpose, undo the migration:
+
+```bash
+git checkout yarn.lock
+```
+
+```bash
+rm -rf .yarn .yarnrc.yml node_modules
+```
+
+```bash
+yarn install
+```
+
+Never commit a `yarn.lock` that changed when you did not add, remove or upgrade a dependency.
 
 ## Installation
 
@@ -66,11 +118,18 @@ code review still matters.
    git clone git@github.com:<your-username>/pw-static-code-analysis.git
    ```
 
-2. Install the dependencies and the Chromium browser:
+2. Go into the project folder and confirm the Yarn version (see
+   [Before you start](#before-you-start-use-the-pinned-yarn-version)):
 
    ```bash
    cd pw-static-code-analysis
    ```
+
+   ```bash
+   yarn --version
+   ```
+
+3. Install the dependencies and the Chromium browser:
 
    ```bash
    yarn install
