@@ -1,33 +1,46 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const PORT = Number(process.env.PORT ?? 3000);
+const BASE_URL = `http://localhost:${PORT}`;
+const isCI = !!process.env.CI;
+
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
 export default defineConfig({
   testDir: './tests',
-  /* Run tests in files in parallel */
   fullyParallel: true,
-  /* Fail the build on CI if you accidentally left test.only in the source code. */
-  forbidOnly: !!process.env.CI,
-  /* Retry on CI only */
-  retries: process.env.CI ? 2 : 0,
-  /* Opt out of parallel tests on CI. */
-  workers: process.env.CI ? 1 : undefined,
-  /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: [["html"], ["github"]],
-  /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
+  /* Fail the CI build if `test.only` was accidentally left in the source code. */
+  forbidOnly: isCI,
+  /* Retry on CI only, so flaky tests show up as "flaky" in the report instead of failing silently. */
+  retries: isCI ? 2 : 0,
+  workers: isCI ? 1 : undefined,
+  /* `list` for readable local output, `github` for PR annotations, `html` for the detailed report. */
+  reporter: isCI
+    ? [['github'], ['html', { open: 'never' }]]
+    : [['list'], ['html', { open: 'on-failure' }]],
+
   use: {
-    /* Record trace for the first run of each test, but not for retries. When test run passes, remove the recorded trace */
-    trace: {
-            mode: "retain-on-first-failure",
-        },
+    baseURL: BASE_URL,
+    /* Failure artifacts: everything needed to debug a failure without re-running it. */
+    trace: 'retain-on-first-failure',
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
   },
 
-  /* Configure projects for major browsers */
+  /* A single browser keeps the feedback loop fast. Add more projects only when you need them. */
   projects: [
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
     },
   ],
+
+  /* Start the local demo application before running the tests. */
+  webServer: {
+    command: 'node scripts/serve.mjs',
+    url: BASE_URL,
+    env: { PORT: String(PORT) },
+    reuseExistingServer: !isCI,
+  },
 });
