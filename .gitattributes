@@ -1,0 +1,3 @@
+# Use LF line endings on every operating system, including Windows.
+# Prettier expects LF and would otherwise report every file as badly formatted.
+* text=auto eol=lf

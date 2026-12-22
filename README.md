@@ -4,8 +4,8 @@ Starter project for the course **Maintaining Playwright Code Quality in the AI E
 
 It is a small Playwright + TypeScript project with a local demo app and a test suite that
 **passes, but is full of problems**: the kind of code AI assistants (and tired humans) write
-every day. During the course you fork this repository and add the quality gates that catch
-those problems automatically, one tool at a time.
+every day. During the course you create your own copy from this template and add
+the quality gates that catch those problems automatically, one tool at a time.
 
 ## Why automate code quality in the AI era?
 
@@ -35,7 +35,7 @@ Automated checks give every contributor, human or AI, the same fast and objectiv
 | `tsconfig.json`                         | Minimal TypeScript config for the editor (strict mode is still off).  |
 | `.github/workflows/playwright.yml`      | CI that currently only runs the tests.                                |
 
-Every problem in `tests/features` is marked with a comment that names the tool which will catch it:
+Every problem in `tests/` is marked with a comment that names the tool which will catch it:
 
 ```ts
 // ❌ [ESLint: playwright/no-wait-for-timeout] A hard-coded sleep. ...
@@ -47,31 +47,37 @@ code review still matters.
 
 ## Tech stack
 
-- [Node.js](https://nodejs.org/) 22 or newer (`.nvmrc` pins 24 for CI)
+- [Node.js](https://nodejs.org/) 24 LTS (22.22.1 or newer in the 22 line also works)
 - [npm](https://docs.npmjs.com/), which comes with Node.js
-- [TypeScript](https://www.typescriptlang.org/)
+- [TypeScript](https://www.typescriptlang.org/) 6.0, pinned because `typescript-eslint` does not support version 7 yet
 - [Playwright Test](https://playwright.dev/) (`@playwright/test`)
 
 ## Prerequisites
 
-- Node.js 22+, which includes npm (`nvm use` picks the version from `.nvmrc`)
+- Node.js 24, which includes npm (`nvm use` picks the version from `.nvmrc`). Node.js 22 works
+  from 22.22.1; on unsupported versions `npm ci` stops with an `EBADENGINE` error.
 - Git
 
 ## Installation
 
-1. Fork this repository, then clone your fork:
+1. Create your own repository from this template: click **Use this template** →
+   **Create a new repository** at the top of the GitHub page, or open
+   [this link](https://github.com/RSledevskis/pw-static-code-analysis/generate). Keep the name
+   `pw-static-code-analysis` so the commands below work as written.
+
+2. Clone your new repository:
 
    ```bash
-   git clone git@github.com:<your-username>/pw-static-code-analysis.git
+   git clone https://github.com/<your-username>/pw-static-code-analysis.git
    ```
 
-2. Go into the project folder:
+3. Go into the project folder:
 
    ```bash
    cd pw-static-code-analysis
    ```
 
-3. Install the dependencies, then the Chromium browser:
+4. Install the dependencies, then the Chromium browser:
 
    ```bash
    npm ci
@@ -111,7 +117,7 @@ during the course.
 npm test
 ```
 
-Expected result on a fresh fork: **11 passed, 1 skipped**. Green, and still full of problems.
+Expected result on a fresh copy: **11 passed, 1 skipped**. Green, and still full of problems.
 
 When a test fails, Playwright keeps a screenshot, a video and a trace in `test-results/`
 and opens the HTML report. Open a trace with:
@@ -140,13 +146,15 @@ type check run first, and the tests only run when they pass.
 
 ## Course roadmap
 
+Follow the steps in this order, because some of them depend on the previous ones:
+
 1. **Prettier**: format everything consistently.
-2. **ESLint** with `typescript-eslint`: general and TypeScript rules.
-3. **eslint-plugin-playwright**: Playwright-specific rules.
-4. **TypeScript strict mode** and a `typecheck` command.
-5. **Husky + lint-staged**: pre-commit checks.
-6. **GitHub Actions**: quality gates in CI.
-7. Fix every `❌` in `tests/features` until all checks pass.
+2. **TypeScript strict mode** and a `typecheck` command. Some ESLint rules need strict mode.
+3. **ESLint** with `typescript-eslint`: general and TypeScript rules.
+4. **eslint-plugin-playwright**: Playwright-specific rules.
+5. **Fix every remaining `❌`** in `tests/` until all checks pass.
+6. **Husky + lint-staged**: pre-commit checks. They check whole files, so the fixes come first.
+7. **GitHub Actions**: quality gates in CI.
 
 ## License
 
