@@ -24,19 +24,16 @@ jobs:
         with:
           node-version-file: .nvmrc
 
-      # Use the exact Yarn version pinned in package.json ("packageManager").
-      - name: Enable Corepack
-        run: corepack enable
-
+      # Installs exactly what is in package-lock.json, or fails if it is out of date.
       - name: Install dependencies
-        run: yarn install --frozen-lockfile
+        run: npm ci
 
       # Only the browser the tests use, plus its OS dependencies.
       - name: Install Playwright browser
-        run: yarn playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium
 
       - name: Run Playwright tests
-        run: yarn test
+        run: npm test
 
       - name: Upload Playwright report
         uses: actions/upload-artifact@v7

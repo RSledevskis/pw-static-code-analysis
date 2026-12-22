@@ -5,7 +5,6 @@
   "description": "Playwright + TypeScript starter project for the course \"Maintaining Playwright Code Quality in the AI Era\".",
   "repository": "git@github.com:RSledevskis/pw-static-code-analysis.git",
   "license": "MIT",
-  "packageManager": "yarn@1.22.22",
   "engines": {
     "node": ">=22"
   },

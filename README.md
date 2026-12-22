@@ -48,70 +48,14 @@ code review still matters.
 ## Tech stack
 
 - [Node.js](https://nodejs.org/) 22 or newer (`.nvmrc` pins 24 for CI)
-- [Yarn](https://classic.yarnpkg.com/) 1.22, pinned through the `packageManager` field
+- [npm](https://docs.npmjs.com/), which comes with Node.js
 - [TypeScript](https://www.typescriptlang.org/)
 - [Playwright Test](https://playwright.dev/) (`@playwright/test`)
 
 ## Prerequisites
 
-- Node.js 22+ (`nvm use` picks the version from `.nvmrc`)
-- Corepack (see [Before you start](#before-you-start-use-the-pinned-yarn-version))
+- Node.js 22+, which includes npm (`nvm use` picks the version from `.nvmrc`)
 - Git
-
-## Before you start: use the pinned Yarn version
-
-This project uses **Yarn 1.22.22**, pinned in the `packageManager` field of `package.json`.
-CI uses exactly this version, so your machine should too.
-
-> **Why this matters:** if a newer Yarn (2, 3 or 4) runs in this project, it silently
-> "migrates" it: it rewrites `yarn.lock` and creates `.yarnrc.yml` and `.yarn/`.
-> Tests still pass locally, but CI fails on the next push with
-> `Your lockfile needs to be updated, but yarn was run with --frozen-lockfile`.
-
-1. Enable Corepack (once per machine). Corepack ships with Node.js 22 and 24:
-
-   ```bash
-   corepack enable
-   ```
-
-   On Node.js 25 or newer, Corepack is no longer bundled. Install it first:
-
-   ```bash
-   npm install -g corepack
-   ```
-
-2. Inside the project folder, check the Yarn version:
-
-   ```bash
-   yarn --version
-   ```
-
-   It must print `1.22.22`. If it prints something else, a globally installed Yarn is taking
-   priority over Corepack. Remove it and check again:
-
-   ```bash
-   npm uninstall -g yarn
-   ```
-
-**Already ran the wrong Yarn?** If `git status` shows a modified `yarn.lock` and new
-`.yarnrc.yml` or `.yarn/` entries that you did not create on purpose, undo the migration.
-If you used `--frozen-lockfile` (see [Installation](#installation)), the newer Yarn stops with
-an error before touching `yarn.lock` and only leaves a stray `.yarnrc.yml` behind; the same
-commands clean that up.
-
-```bash
-git checkout yarn.lock
-```
-
-```bash
-rm -rf .yarn .yarnrc.yml node_modules
-```
-
-```bash
-yarn install --frozen-lockfile
-```
-
-Never commit a `yarn.lock` that changed when you did not add, remove or upgrade a dependency.
 
 ## Installation
 
@@ -121,37 +65,39 @@ Never commit a `yarn.lock` that changed when you did not add, remove or upgrade 
    git clone git@github.com:<your-username>/pw-static-code-analysis.git
    ```
 
-2. Go into the project folder and confirm the Yarn version (see
-   [Before you start](#before-you-start-use-the-pinned-yarn-version)):
+2. Go into the project folder:
 
    ```bash
    cd pw-static-code-analysis
    ```
 
-   ```bash
-   yarn --version
-   ```
-
-3. Install the dependencies exactly as locked in `yarn.lock`, then the Chromium browser:
+3. Install the dependencies, then the Chromium browser:
 
    ```bash
-   yarn install --frozen-lockfile
+   npm ci
    ```
 
    ```bash
-   yarn install-browsers
+   npm run install-browsers
    ```
+
+`npm ci` is the same command CI uses. It installs exactly the versions in `package-lock.json`
+and never changes that file.
+
+Use `npm install` only when you change dependencies on purpose (for example
+`npm install -D eslint` later in the course). Then commit `package.json` and
+`package-lock.json` together.
 
 ## Available commands
 
-| Command                 | What it does                                                   |
-| ----------------------- | -------------------------------------------------------------- |
-| `yarn test`             | Runs all tests headless.                                       |
-| `yarn test:headed`      | Runs the tests in a visible browser window.                    |
-| `yarn test:ui`          | Opens Playwright UI mode to run and debug tests interactively. |
-| `yarn test:report`      | Opens the HTML report of the last run.                         |
-| `yarn start`            | Starts the demo app at http://localhost:3000.                  |
-| `yarn install-browsers` | Installs the Chromium browser used by the tests.               |
+| Command                    | What it does                                                   |
+| -------------------------- | -------------------------------------------------------------- |
+| `npm test`                 | Runs all tests headless.                                       |
+| `npm run test:headed`      | Runs the tests in a visible browser window.                    |
+| `npm run test:ui`          | Opens Playwright UI mode to run and debug tests interactively. |
+| `npm run test:report`      | Opens the HTML report of the last run.                         |
+| `npm start`                | Starts the demo app at http://localhost:3000.                  |
+| `npm run install-browsers` | Installs the Chromium browser used by the tests.               |
 
 You do not need to start the app yourself: Playwright starts it through the `webServer`
 option in `playwright.config.ts` and reuses it if it is already running locally.
@@ -162,7 +108,7 @@ during the course.
 ## Running the tests
 
 ```bash
-yarn test
+npm test
 ```
 
 Expected result on a fresh fork: **11 passed, 1 skipped**. Green, and still full of problems.
@@ -171,7 +117,7 @@ When a test fails, Playwright keeps a screenshot, a video and a trace in `test-r
 and opens the HTML report. Open a trace with:
 
 ```bash
-yarn playwright show-trace test-results/<test-folder>/trace.zip
+npx playwright show-trace test-results/<test-folder>/trace.zip
 ```
 
 ## Git hooks
@@ -184,8 +130,8 @@ the full E2E suite never runs in a hook, it runs in CI.
 
 `.github/workflows/playwright.yml` runs on every push and pull request to `main`:
 
-1. Installs Node.js (version from `.nvmrc`) and the pinned Yarn version through Corepack.
-2. Installs dependencies with `yarn install --frozen-lockfile`, so CI uses exactly `yarn.lock`.
+1. Installs Node.js (version from `.nvmrc`).
+2. Installs dependencies with `npm ci`, so CI uses exactly `package-lock.json`.
 3. Installs Chromium with its system dependencies.
 4. Runs the Playwright tests and uploads the HTML report as an artifact.
 
